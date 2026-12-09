@@ -52,7 +52,7 @@ private[snapshot4s] object AssertFileSnapshotMacro {
     ): Tree = {
       // Scala 2 macro system will place this call in client code so the called method must be public
       // `FileSnapshotProxy.createFileSnapshot` is introduced to keep `FileSnapshot` private
-      val sourceFile = BaseDirectory.relativeSourcePath(c.enclosingPosition.source.path)
+      val sourceFile = BuildRoot.relativeSourcePath(c.enclosingPosition.source.path)
       q"""_root_.snapshot4s.FileSnapshotProxy.createFileSnapshot($found, $snapshotPath, $sourceFile, $config, $snapshotEq, $resultLike)"""
     }
   }

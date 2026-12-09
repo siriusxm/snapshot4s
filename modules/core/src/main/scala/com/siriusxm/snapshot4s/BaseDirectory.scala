@@ -17,7 +17,7 @@
 package snapshot4s
 
 /** The directory that relative paths in the generated `SnapshotConfig` and in the code generated
-  * by the snapshot macros are resolved against.
+  * by the snapshot macros are resolved against at runtime.
   *
   * The build tool plugin generates paths relative to the build's root directory, so that the
   * generated source file and the compiled tests are identical regardless of where the project is
@@ -29,26 +29,4 @@ private[snapshot4s] object BaseDirectory {
   final val SystemProperty = "snapshot4s.baseDirectory"
 
   def fromSystemProperty: Option[String] = sys.props.get(SystemProperty).filter(_.nonEmpty)
-
-  /** Called by the snapshot macros at compile time.
-    *
-    * If the `snapshot4s.baseDirectory` system property is set in the compiler's JVM and contains
-    * the source file, returns the source file's path relative to it, using `/` as a separator.
-    * Otherwise returns the path unchanged.
-    *
-    * This must only use string operations: on Scala.js and Scala Native the macros run on the JVM.
-    */
-  def relativeSourcePath(sourceFile: String): String =
-    relativeSourcePath(sourceFile, fromSystemProperty)
-
-  def relativeSourcePath(sourceFile: String, baseDirectory: Option[String]): String =
-    baseDirectory match {
-      case Some(base) =>
-        val normalizedBase = base.replace('\\', '/').stripSuffix("/") + "/"
-        val normalizedFile = sourceFile.replace('\\', '/')
-        if (normalizedFile.startsWith(normalizedBase))
-          normalizedFile.substring(normalizedBase.length)
-        else sourceFile
-      case None => sourceFile
-    }
 }

@@ -39,6 +39,22 @@ private object Plugin {
     */
   val baseDirectoryProperty = "snapshot4s.baseDirectory"
 
+  /** Marker file used by the snapshot macros to find the build's base directory. Must match
+    * `snapshot4s.BuildRoot.MarkerFile` in snapshot4s-core.
+    */
+  val buildRootMarkerFile = "target/snapshot4s-root"
+
+  /** Writes an empty marker file to `target/snapshot4s-root` in the build's base directory, unless
+    * it exists.
+    *
+    * At compile time, the snapshot macros capture source file paths relative to the innermost
+    * parent directory that contains the marker.
+    */
+  def writeBuildRootMarker(fileIO: FileIO)(baseDir: File): Unit = {
+    val marker = new File(baseDir, buildRootMarkerFile)
+    if (!marker.isFile) fileIO.write(marker, "")
+  }
+
   /** Generates the `SnapshotConfig` source file.
     *
     * @param baseDir

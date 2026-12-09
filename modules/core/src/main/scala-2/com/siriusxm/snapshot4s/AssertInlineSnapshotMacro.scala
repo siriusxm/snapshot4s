@@ -53,7 +53,7 @@ private[snapshot4s] object AssertInlineSnapshotMacro {
         eqForA: Expr[SnapshotEq[A]],
         resultLikeForA: Expr[ResultLike[A, E]]
     ): Tree = {
-      val sourceFile = BaseDirectory.relativeSourcePath(c.enclosingPosition.source.path)
+      val sourceFile = BuildRoot.relativeSourcePath(c.enclosingPosition.source.path)
       val result     = snapshot.tree match {
         case q"scala.Predef.???" =>
           q"""_root_.snapshot4s.InlineSnapshot.generate($found, ${snapshot.tree.pos.start},${snapshot.tree.pos.end},$sourceFile, $config, $reprForA)"""

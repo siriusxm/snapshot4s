@@ -75,3 +75,17 @@ checkCompiledTests := {
       sys.error(s"No compiled Snapshots class in $classDir contains $relativeSource")
   }
 }
+
+val checkAbsoluteSourcePaths =
+  taskKey[Unit]("Check that the forked project's Snapshots object holds absolute source paths.")
+
+checkAbsoluteSourcePaths := {
+  val base     = (ThisBuild / baseDirectory).value
+  val classDir = (forked / Test / classDirectory).value
+  val contents = (classDir ** "Snapshots*").get().filter(_.isFile).map { file =>
+    new String(IO.readBytes(file), "ISO-8859-1")
+  }
+  val absoluteSource = s"${base.getAbsolutePath}/forked/src/test/scala/Snapshots.scala"
+  if (!contents.exists(_.contains(absoluteSource)))
+    sys.error(s"No compiled Snapshots class in $classDir contains $absoluteSource")
+}
