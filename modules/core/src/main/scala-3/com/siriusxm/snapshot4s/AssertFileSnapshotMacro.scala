@@ -55,7 +55,9 @@ private[snapshot4s] object AssertFileSnapshotMacro:
       resultLike: Expr[ResultLike[String, E]]
   )(using q: Quotes, ta: Type[A], te: Type[E]): Expr[E] =
     import q.reflect.*
-    val sourceFile = Expr(Position.ofMacroExpansion.sourceFile.path)
+    val sourceFile = Expr(
+      BaseDirectory.relativeSourcePath(Position.ofMacroExpansion.sourceFile.path)
+    )
     '{
       FileSnapshot($found, $snapshotPath, $sourceFile, $config, $snapshotEq, $resultLike)
     }

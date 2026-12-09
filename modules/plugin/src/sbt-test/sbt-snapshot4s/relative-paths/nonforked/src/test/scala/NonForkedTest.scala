@@ -21,4 +21,10 @@ object NonForkedTest extends SimpleIOSuite with SnapshotExpectations {
   test("existing file") {
     assertFileSnapshot("nonforked-contents", "existing-file")
   }
+
+  pureTest("framework-free snapshots") {
+    val inlineResult = Snapshots.inlineSnapshot
+    val fileResult   = Snapshots.fileSnapshot
+    expect(inlineResult) && expect(fileResult)
+  }
 }

@@ -44,6 +44,12 @@ object Snapshot4sPlugin extends AutoPlugin {
       (Test / resourceDirectory).value
     ),
     snapshot4sSourceGenerator := {
+      val buildBase = (ThisBuild / baseDirectory).value
+      // The snapshot macros run in sbt's JVM. They read this property to capture source file paths
+      // relative to the build's base directory instead of absolute paths. It isn't passed as a
+      // scalac option, as that would make the compiler options machine-specific. Non-forked tests
+      // also read it at runtime. It has the same value for every project in the build.
+      System.setProperty(Plugin.baseDirectoryProperty, buildBase.getAbsolutePath)
       val sourceFile = Plugin.sourceGenerator(
         fileIO
       )(
@@ -51,14 +57,13 @@ object Snapshot4sPlugin extends AutoPlugin {
         patchDir = snapshot4sDirectory.value,
         sourceDirs = (Test / sourceDirectories).value,
         destDir = (Test / sourceManaged).value,
-        baseDir = Some((ThisBuild / baseDirectory).value)
+        baseDir = Some(buildBase)
       )
       Seq(sourceFile)
     },
     Test / sourceGenerators += snapshot4sSourceGenerator.taskValue,
     // The generated config holds paths relative to the build's base directory. Forked tests run in
     // the project's base directory by default, so pass the build's base directory explicitly.
-    // Non-forked tests run in the build's base directory.
     Test / javaOptions += s"-D${Plugin.baseDirectoryProperty}=${(ThisBuild / baseDirectory).value.getAbsolutePath}",
     Test / scalacOptions ++= Plugin.scalacOptions(scalaVersion.value),
     snapshot4sPromote := {

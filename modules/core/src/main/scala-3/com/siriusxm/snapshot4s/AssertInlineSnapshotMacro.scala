@@ -59,7 +59,7 @@ private[snapshot4s] object AssertInlineSnapshotMacro:
       resultLikeForA: Expr[ResultLike[A, E]]
   )(using q: Quotes, ta: Type[A], te: Type[E]): Expr[E] =
     import q.reflect.*
-    val path          = Expr(Position.ofMacroExpansion.sourceFile.path)
+    val path = Expr(BaseDirectory.relativeSourcePath(Position.ofMacroExpansion.sourceFile.path))
     val snapshotStart = Expr(snapshot.asTerm.pos.start)
     val snapshotEnd   = Expr(snapshot.asTerm.pos.end)
     val result        = snapshot match
