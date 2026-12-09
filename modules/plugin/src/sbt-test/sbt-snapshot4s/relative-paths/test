@@ -1,0 +1,10 @@
+# Generated sources should not contain absolute paths
+> checkGeneratedSources
+# Tests should fail because snapshots are out of date
+-> test
+# Patches should be written to each project's snapshot directory
+> snapshot4sPromote
+$ exists forked/src/test/resources/snapshot/nonexistent-file
+$ exists nonforked/src/test/resources/snapshot/nonexistent-file
+# Tests should succeed with the promoted snapshots
+> test

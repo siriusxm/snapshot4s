@@ -39,3 +39,5 @@ The `SnapshotConfig` data structure contains various pieces of build info needed
 ```scala
 import snapshot4s.generated.snapshotConfig
 ```
+
+The SBT plugin writes the directories relative to the build's base directory, so the generated source is identical regardless of where the project is checked out. This avoids invalidating build caches that are keyed on source contents, such as SBT 2's compile cache. At runtime, the relative paths are resolved against the `snapshot4s.baseDirectory` system property, which the plugin sets for forked tests, or the working directory otherwise.

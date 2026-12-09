@@ -63,6 +63,14 @@ final class Path private (override val toString: String) extends PathApi {
 
 object Path extends PathCompanionApi {
   def apply(path: String): Path = new Path(path)
+
+  /** Resolves a path relative to the [[BaseDirectory]]. Absolute paths are returned unchanged. */
+  private[snapshot4s] def fromBaseDirectory(path: String): Path = {
+    // `path.resolve` resolves against the current working directory if no base is given.
+    val resolved =
+      BaseDirectory.fromSystemProperty.fold(facade.resolve(path))(facade.resolve(_, path))
+    new Path(resolved)
+  }
 }
 
 @nowarn212("cat=unused")
@@ -86,6 +94,10 @@ private object facade {
   @js.native
   @JSImport("path", "join")
   def join(paths: String*): String = js.native
+
+  @js.native
+  @JSImport("path", "resolve")
+  def resolve(paths: String*): String = js.native
 
   @js.native
   @JSImport("path", "relative")

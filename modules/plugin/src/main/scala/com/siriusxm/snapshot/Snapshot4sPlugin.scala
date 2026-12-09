@@ -50,11 +50,16 @@ object Snapshot4sPlugin extends AutoPlugin {
         resourceDir = snapshot4sResourceDirectory.value,
         patchDir = snapshot4sDirectory.value,
         sourceDirs = (Test / sourceDirectories).value,
-        destDir = (Test / sourceManaged).value
+        destDir = (Test / sourceManaged).value,
+        baseDir = Some((ThisBuild / baseDirectory).value)
       )
       Seq(sourceFile)
     },
     Test / sourceGenerators += snapshot4sSourceGenerator.taskValue,
+    // The generated config holds paths relative to the build's base directory. Forked tests run in
+    // the project's base directory by default, so pass the build's base directory explicitly.
+    // Non-forked tests run in the build's base directory.
+    Test / javaOptions += s"-D${Plugin.baseDirectoryProperty}=${(ThisBuild / baseDirectory).value.getAbsolutePath}",
     Test / scalacOptions ++= Plugin.scalacOptions(scalaVersion.value),
     snapshot4sPromote := {
       val log       = streams.value.log
