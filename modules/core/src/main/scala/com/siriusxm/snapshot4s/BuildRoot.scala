@@ -46,9 +46,9 @@ private[snapshot4s] object BuildRoot {
     val isAbsolute = normalized.startsWith("/") || normalized.matches("[A-Za-z]:/.*")
     val segments   = normalized.split('/').toVector
     def directory(depth: Int): String = segments.take(depth).mkString("/") match {
-      case ""                       => "/"
+      case ""                           => "/"
       case drive if drive.endsWith(":") => drive + "/"
-      case other                    => other
+      case other                        => other
     }
     val root =
       if (isAbsolute) (segments.length - 1 to 1 by -1).find(depth => hasMarker(directory(depth)))
