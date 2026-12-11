@@ -70,7 +70,7 @@ object InlineSnapshot {
       config: SnapshotConfig,
       reprForA: Repr[A]
   ): Unit = {
-    val sourceFilePath    = Path(sourceFile)
+    val sourceFilePath    = Path.fromBaseDirectory(sourceFile)
     val sourceFileContent = sourceFilePath.read()
     val sourceFileHash    = Hashing.calculateHash(sourceFileContent)
     val hashHeader        = Hashing.produceHashHeader(sourceFileHash)

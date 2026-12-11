@@ -54,6 +54,20 @@ inThisBuild(
     githubWorkflowOSes         := Seq("ubuntu-22.04", "windows-2025"),
     githubWorkflowJavaVersions := Seq(JavaSpec.temurin("17")),
     githubWorkflowPublishTargetBranches += RefPredicate.Equals(Ref.Branch("main")),
+    // Git for Windows no longer bundles unzip, which sbt/setup-sbt needs on Windows.
+    // See https://github.com/sbt/setup-sbt/issues/170
+    githubWorkflowJobSetup ~= (_.flatMap { step =>
+      if (step.name.contains("Setup sbt"))
+        Seq(
+          WorkflowStep.Run(
+            List("choco install unzip -y --no-progress"),
+            name = Some("Install unzip"),
+            cond = Some("contains(runner.os, 'windows')")
+          ),
+          step
+        )
+      else Seq(step)
+    }),
     ThisBuild / githubWorkflowBuild ~= (_.flatMap { step =>
       if (step.name.contains("Test")) {
         githubWorkflowTestSteps

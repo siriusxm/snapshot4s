@@ -36,4 +36,10 @@ final class Path private[snapshot4s] (val osPath: os.Path) extends PathApi with 
 object Path extends PathCompanionApi {
   def apply(path: String): Path =
     new Path(os.Path(path))
+
+  /** Resolves a path relative to the [[BaseDirectory]]. Absolute paths are returned unchanged. */
+  private[snapshot4s] def fromBaseDirectory(path: String): Path = {
+    val base = BaseDirectory.fromSystemProperty.fold(os.pwd)(os.Path(_))
+    new Path(os.Path(os.FilePath(path), base))
+  }
 }

@@ -23,7 +23,7 @@ private[snapshot4s] object Locations {
       config: SnapshotConfig
   ): RelPath = {
     val baseDirectory  = config.sourceDirectory
-    val sourceFilePath = Path(sourceFile)
+    val sourceFilePath = Path.fromBaseDirectory(sourceFile)
     sourceFilePath.relativeTo(baseDirectory).getOrElse {
       throw new SnapshotConfigUnsupportedError(config)
     }

@@ -44,17 +44,27 @@ object Snapshot4sPlugin extends AutoPlugin {
       (Test / resourceDirectory).value
     ),
     snapshot4sSourceGenerator := {
+      val buildBase = (ThisBuild / baseDirectory).value
+      // The snapshot macros look for this marker to capture source file paths relative to the
+      // build's base directory instead of absolute paths.
+      Plugin.writeBuildRootMarker(fileIO)(buildBase)
       val sourceFile = Plugin.sourceGenerator(
         fileIO
       )(
         resourceDir = snapshot4sResourceDirectory.value,
         patchDir = snapshot4sDirectory.value,
         sourceDirs = (Test / sourceDirectories).value,
-        destDir = (Test / sourceManaged).value
+        destDir = (Test / sourceManaged).value,
+        baseDir = Some(buildBase)
       )
       Seq(sourceFile)
     },
     Test / sourceGenerators += snapshot4sSourceGenerator.taskValue,
+    // The generated config and the macros produce paths relative to the build's base directory.
+    // Forked tests run in the project's base directory by default, so pass the build's base
+    // directory explicitly. Non-forked tests run in sbt's working directory, the build's base
+    // directory.
+    Test / javaOptions += s"-D${Plugin.baseDirectoryProperty}=${(ThisBuild / baseDirectory).value.getAbsolutePath}",
     Test / scalacOptions ++= Plugin.scalacOptions(scalaVersion.value),
     snapshot4sPromote := {
       val log       = streams.value.log
